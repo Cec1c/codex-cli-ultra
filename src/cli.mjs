@@ -1,5 +1,6 @@
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
+import { runSyncModels } from "./catalog/model-catalog-sync.mjs";
 
 import {
   extractCatalog,
@@ -16,6 +17,7 @@ import {
 
 const USAGE = [
   "Usage:",
+  "  codex-ultra sync-models [--ref GIT-REF] [--set-model SLUG] [--codex-home PATH]",
   "  node src/cli.mjs catalog extract --source PATH",
   "  node src/cli.mjs language validate --pack PATH --catalog PATH [--template PATH]",
   "  node src/cli.mjs adapter plan --source PATH",
@@ -37,10 +39,14 @@ export async function runCli(
   {
     cwd = process.cwd(),
     stdout = process.stdout,
-    adapterOptions = {}
+    adapterOptions = {},
+    syncOptions = {}
   } = {}
 ) {
   const [group, action] = args;
+  if (group === "sync-models") {
+    return runSyncModels(args.slice(1), { ...syncOptions, cwd, stdout });
+  }
   if (group === "catalog" && action === "extract") {
     const source = optionValue(args, "--source");
     if (!source) {

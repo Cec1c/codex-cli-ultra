@@ -1,3 +1,4 @@
+import { runSyncModels } from "./catalog/model-catalog-sync.mjs";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { renameSync, rmSync } from "node:fs";
@@ -55,6 +56,7 @@ import { CCU_VERSION } from "./version.mjs";
 
 const USAGE = [
   "Usage:",
+  "  codex-ultra sync-models [--ref GIT-REF] [--set-model SLUG] [--codex-home PATH]",
   "  codex-ultra version [--json]",
   "  codex-ultra status [--check] [--json]",
   "  codex-ultra upgrade [--target VERSION] [--manager-pid PID] [--events jsonl] [--json]",
@@ -550,6 +552,11 @@ export async function manageMain(options = {}) {
     installRoot,
     githubToken: options.githubToken ?? env.GITHUB_TOKEN
   };
+
+  if (command === "sync-models") {
+    await runSyncModels(args.slice(1), { ...context, stdout });
+    return 0;
+  }
 
   if (command === "__cleanup-releases") {
     await (
