@@ -4,7 +4,9 @@ import { join, resolve } from "node:path";
 
 import { resolveInstallRoot } from "../config/constants.mjs";
 import { resolveCodexHome } from "../content/sync.mjs";
+import { createNetworkClient } from "../network/client.mjs";
 import { compareStableVersions } from "../release/github-version.mjs";
+import { readSettings } from "../settings/store.mjs";
 import { readState } from "../state/store.mjs";
 
 export function updateModelConfig(bytes, updates) {
@@ -58,14 +60,21 @@ export async function syncModelCatalog(options = {}) {
   if (!ref || ref.split("/").some((part) => !/^[A-Za-z0-9_.-]+$/.test(part) || /^\.+$/.test(part))) {
     throw new Error("ref must be a Git ref or commit hash");
   }
-  const state = await (options.readState ?? readState)(join(options.installRoot ?? resolveInstallRoot(env), "state.json"));
+  const installRoot = options.installRoot ?? resolveInstallRoot(env);
+  const state = await (options.readState ?? readState)(join(installRoot, "state.json"));
   const upstreamVersion = state.active?.upstreamVersion;
   if (!upstreamVersion) throw new Error("sync-models requires an active CCU runtime");
   compareStableVersions(upstreamVersion, upstreamVersion);
   const url = `https://raw.githubusercontent.com/openai/codex/${ref}/codex-rs/models-manager/models.json`;
-  const response = await (options.fetchImpl ?? fetch)(url, { signal: AbortSignal.timeout(30_000) });
-  if (!response.ok) throw new Error(`model catalog request failed with HTTP ${response.status}`);
-  const raw = await response.text();
+  const network = createNetworkClient(await readSettings(installRoot), options);
+  let raw;
+  try {
+    const response = await network.fetch(url, { signal: AbortSignal.timeout(30_000) });
+    if (!response.ok) throw new Error(`model catalog request failed with HTTP ${response.status}`);
+    raw = await response.text();
+  } finally {
+    await network.close();
+  }
   const catalog = JSON.parse(raw);
   if (!Array.isArray(catalog.models) || catalog.models.length === 0) throw new Error("model catalog has no models");
   const models = catalog.models.filter((model) => model.minimal_client_version == null ||
