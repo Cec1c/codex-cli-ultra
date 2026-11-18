@@ -5,12 +5,37 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { launcherMain } from "../../src/launcher/main.mjs";
+import { resolveRuntimePlatform } from "../../src/platform/runtime.mjs";
 
 const PROJECT_ROOT = resolve(
   dirname(fileURLToPath(import.meta.url)),
   "..",
   ".."
 );
+
+test("Windows Ultra excludes an already-running daemon when resuming", async () => {
+  for (const [platform, kind, prefix] of [
+    ["win32", "ultra", ["--no-daemon"]],
+    ["win32", "official", []],
+    ["linux", "ultra", []],
+    ["darwin", "ultra", []]
+  ]) {
+    const args = ["resume", "--last", "-c", "features.daemon_auto_start=true"];
+    let actual;
+    await launcherMain({
+      runtime: resolveRuntimePlatform({ platform, arch: "x64" }),
+      installRoot: "C:\\Ultra",
+      env: {},
+      args,
+      readState: async () => ({ schemaVersion: 1 }),
+      selectLaunchTarget: async () => ({ kind, path: "codex", env: {} }),
+      spawnDetached: () => ({ once() {}, unref() {} }),
+      runSelectedTarget: async (_selection, forwarded) => { actual = forwarded; return 0; }
+    });
+    assert.deepEqual(actual, [...prefix, ...args]);
+    assert.deepEqual(args, ["resume", "--last", "-c", "features.daemon_auto_start=true"]);
+  }
+});
 
 test("invalid state recovers official Codex, emits one notice, and forwards args", async () => {
   const calls = [];

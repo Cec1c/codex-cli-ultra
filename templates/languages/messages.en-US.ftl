@@ -931,6 +931,7 @@ resume-search-query = Search: { $query }
 resume-sort-label = Sort:
 resume-filter-label = Filter:
 resume-filter-cwd = Cwd
+resume-filter-repo = Repo
 resume-filter-all = All
 resume-footer-loading = loading
 resume-footer-transcript = transcript
@@ -1217,8 +1218,8 @@ plugins-status-admin-assigned = Admin assigned
 plugins-status-available = Available
 plugins-action-disable = disable
 plugins-action-enable = enable
-plugins-selected-toggle-details = { $status }   Space to { $action }; Enter view details.
-plugins-selected-toggle = { $status }   Space to { $action }.
+plugins-selected-toggle-details = { $status }   Tab to { $action }; Enter view details.
+plugins-selected-toggle = { $status }   Tab to { $action }.
 plugins-selected-view-details = { $status }   Press Enter to view plugin details.
 plugins-selected-details-unavailable = { $status }   Plugin details are unavailable.
 plugins-selected-install-or-details = { $status }   Press Enter to install or view plugin details.
@@ -2161,6 +2162,9 @@ warnings-count-many = { $count } warnings
 warnings-view-hint = { " " }to view
 
 warnings-hint-copy = copy
+warnings-hint-keep-next = keep & next
+warnings-hint-dismiss-close = dismiss & close
+warnings-daemon-restart-hint = { "\u000A" }These warnings may reflect settings from when the background server started. If you’ve already fixed them, use /daemon to restart it.
 
 warnings-hint-warning = warning
 
@@ -2171,3 +2175,23 @@ warnings-source-startup = Startup
 warnings-source-warning = Warning
 
 warnings-source-deprecation = Deprecation
+
+slash-presets-description = run or save reusable prompts and slash commands
+
+slash-daybreak-description = turn Daybreak on or off
+
+slash-config-description = configure Codex preferences
+
+hooks-event-pre-model-request = PreModelRequest
+
+hooks-event-post-model-request = PostModelRequest
+
+hooks-event-pre-model-request-description = Before a model request
+
+hooks-event-post-model-request-description = After a model request, including failures
+
+tooltip-desktop-app-windows = Use the **desktop app**. Install it from https://chatgpt.com/codex?app-landing-page=true and run `codex app`.
+
+tooltip-desktop-app-macos = Use the **desktop app**. Run `codex app` to open it. It installs automatically if needed.
+
+tooltip-desktop-app-linux = Use the **desktop app**. Install it from https://learn.chatgpt.com/docs/linux/linux-app and run `chatgpt`.

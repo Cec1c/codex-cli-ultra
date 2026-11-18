@@ -931,6 +931,7 @@ resume-search-query = 搜索：{ $query }
 resume-sort-label = 排序：
 resume-filter-label = 筛选：
 resume-filter-cwd = 当前目录
+resume-filter-repo = 当前仓库
 resume-filter-all = 全部
 resume-footer-loading = 加载中
 resume-footer-transcript = 对话记录
@@ -1217,8 +1218,8 @@ plugins-status-admin-assigned = 管理员已分配
 plugins-status-available = 可用
 plugins-action-disable = 禁用
 plugins-action-enable = 启用
-plugins-selected-toggle-details = { $status }   按 Space { $action }；按 Enter 查看详情。
-plugins-selected-toggle = { $status }   按 Space { $action }。
+plugins-selected-toggle-details = { $status }   按 Tab { $action }；按 Enter 查看详情。
+plugins-selected-toggle = { $status }   按 Tab { $action }。
 plugins-selected-view-details = { $status }   按 Enter 查看插件详情。
 plugins-selected-details-unavailable = { $status }   插件详情不可用。
 plugins-selected-install-or-details = { $status }   按 Enter 安装或查看插件详情。
@@ -2161,6 +2162,9 @@ warnings-count-many = { $count } 条警告
 warnings-view-hint = { " " }查看
 
 warnings-hint-copy = 复制
+warnings-hint-keep-next = 保留并继续
+warnings-hint-dismiss-close = 清除并关闭
+warnings-daemon-restart-hint = { "\u000A" }这些警告可能对应后台服务启动时的设置。如果已经修复，请使用 /daemon 重启服务。
 
 warnings-hint-warning = 切换警告
 
@@ -2171,3 +2175,23 @@ warnings-source-startup = 启动
 warnings-source-warning = 警告
 
 warnings-source-deprecation = 弃用提示
+
+slash-presets-description = 运行或保存可重复使用的提示词和斜杠命令
+
+slash-daybreak-description = 开启或关闭 Daybreak
+
+slash-config-description = 设置 Codex 偏好
+
+hooks-event-pre-model-request = 模型请求前
+
+hooks-event-post-model-request = 模型请求后
+
+hooks-event-pre-model-request-description = 发起模型请求之前
+
+hooks-event-post-model-request-description = 模型请求结束之后，包括失败的请求
+
+tooltip-desktop-app-windows = 使用**桌面应用**：从 https://chatgpt.com/codex?app-landing-page=true 安装，然后运行 `codex app`。
+
+tooltip-desktop-app-macos = 使用**桌面应用**：运行 `codex app` 打开，需要时会自动安装。
+
+tooltip-desktop-app-linux = 使用**桌面应用**：从 https://learn.chatgpt.com/docs/linux/linux-app 安装，然后运行 `chatgpt`。

@@ -11,6 +11,7 @@ import { writeNoticeOnce } from "../notices/once.mjs";
 import { readState } from "../state/store.mjs";
 import { CCU_VERSION } from "../version.mjs";
 import { runSelectedTarget } from "./process.mjs";
+import { launchArguments } from "./arguments.mjs";
 import { selectLaunchTarget } from "./select-target.mjs";
 
 function prepareManagedUpdateEnvironment(options) {
@@ -124,7 +125,8 @@ export async function launcherMain(options = {}) {
     }
   }
 
-  return await runTargetImpl(selection, args, {
+  const launchArgs = launchArguments(selection, args, runtime, env);
+  return await runTargetImpl(selection, launchArgs, {
     ...options.processOptions,
     env,
     stderr,
