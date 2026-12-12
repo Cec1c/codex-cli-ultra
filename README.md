@@ -86,12 +86,12 @@ codex-ultra status
 | macOS Intel | `macos-x64.zip` | `./install.sh` |
 | macOS Apple Silicon | `macos-arm64.zip` | `./install.sh` |
 
-以下示例使用 `v0.1.28`，下载其他版本时将文件名替换为对应 Release 的名称。
+以下示例使用 `v0.1.29`，下载其他版本时将文件名替换为对应 Release 的名称。
 
 Windows PowerShell 7：
 
 ```powershell
-$archive = 'codex-cli-ultra-v0.1.28-windows-x64.zip'
+$archive = 'codex-cli-ultra-v0.1.29-windows-x64.zip'
 $expectedHash = ((Get-Content -LiteralPath "$archive.sha256" -Raw).Trim() -split '\s+')[0]
 if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expectedHash) {
     throw 'SHA256 mismatch'
@@ -104,7 +104,7 @@ Set-Location ($archive -replace '\.zip$', '')
 Linux x64；ARM64 使用 `linux-arm64` 文件：
 
 ```bash
-archive='codex-cli-ultra-v0.1.28-linux-x64.zip'
+archive='codex-cli-ultra-v0.1.29-linux-x64.zip'
 sha256sum -c "$archive.sha256" &&
   unzip "$archive" &&
   cd "${archive%.zip}" &&
@@ -114,7 +114,7 @@ sha256sum -c "$archive.sha256" &&
 macOS Apple Silicon；Intel 使用 `macos-x64` 文件：
 
 ```bash
-archive='codex-cli-ultra-v0.1.28-macos-arm64.zip'
+archive='codex-cli-ultra-v0.1.29-macos-arm64.zip'
 shasum -a 256 -c "$archive.sha256" &&
   unzip "$archive" &&
   cd "${archive%.zip}" &&
@@ -194,6 +194,7 @@ npm ci
 | `codex-ultra status --check` | 查看本地状态，并查询三个组件的远端版本 |
 | `codex-ultra upgrade check` | 检查完整 CCU 发布包更新 |
 | `codex-ultra upgrade` | 升级完整 CCU 发布包 |
+| `codex-ultra sync-models --ref rust-v0.177.3` | 根据已安装的运行时筛选官方模型目录，备份配置并更新目录路径 |
 | `codex-ultra update` | 用当前管理器安装较新的 fork，并同步已有内容源 |
 | `codex-ultra install --release-dir <目录>` | 从本地 Release 目录安装 fork |
 | `codex-ultra content sync` | 将已有内容源中的语言包和主题同步到安装目录 |
@@ -295,11 +296,19 @@ node src/cli.mjs language validate `
 
 | 组件 | 版本格式与来源 | 更新内容 |
 | --- | --- | --- |
-| CCU | `v0.1.28`；源码版本见 [package.json](package.json)，已发布版本见 [Releases](https://github.com/Cec1c/codex-cli-ultra/releases/latest) | 安装器、管理器、内容包与分发 |
+| CCU | `v0.1.29`；源码版本见 [package.json](package.json)，已发布版本见 [Releases](https://github.com/Cec1c/codex-cli-ultra/releases/latest) | 安装器、管理器、内容包与分发 |
 | CCU-I18N fork | `X.Y.Z-ccu.i18n.N`；稳定通道记录在 [stable.json](release-channels/stable.json) | 基于上游版本的 Codex 运行时与 i18n 接口 |
 | OpenAI Codex | `X.Y.Z`；见[上游 Releases](https://github.com/openai/codex/releases/latest) | 官方上游版本 |
 
-fork 自动化定期检查上游稳定 Release；本仓库的[通道同步工作流](.github/workflows/sync-fork-channel.yml)每 6 小时检查 fork 稳定 Release。发现新的 fork 通道后，会更新元数据、准备下一个 CCU 补丁版本并触发打包。CCU 安装器、管理器或内容包的独立修改可以单独发布，无需重编译 fork。
+CCU `v0.1.29` 配套的运行时为 `0.177.3-ccu.i18n.1`，内置 `gpt-6.3-astra`。运行 `codex-ultra upgrade` 更新后，在新会话中用 `/model` 选择模型，用 `/language` 选择简体中文。语言变更在重启后生效。
+
+如果此前设置了 `model_catalog_json`，旧目录可能会遮住新模型。以下命令会备份配置，同步 `rust-v0.177.3` 的官方目录，并将 GPT-6.3-Astra 设为默认模型。若要保留当前默认模型，省略 `--set-model gpt-6.3-astra`。
+
+```bash
+codex-ultra sync-models --ref rust-v0.177.3 --set-model gpt-6.3-astra
+```
+
+Fork 每周检查上游版本。维护者发布稳定版 Fork 后，可手动运行[通道同步工作流](.github/workflows/sync-fork-channel.yml)，更新元数据、准备 CCU 补丁版本并触发打包。安装器、管理器和内容包也可以单独发布。
 
 `stable.json` 表示仓库已同步的稳定通道；某个已下载 ZIP 实际携带的 fork，以该包的 manifest 为准。安装后的实际版本可以用 `codex-ultra version` 查看；排查更新时，用 `codex-ultra status --check` 比较本地与远端状态。
 
@@ -308,10 +317,10 @@ fork 自动化定期检查上游稳定 Release；本仓库的[通道同步工作
 | 项目 | 状态 |
 | --- | --- |
 | 支持平台 | Windows x64；Linux x64/ARM64；macOS Intel/Apple Silicon |
-| CCU | `v0.1.28` |
+| CCU | `v0.1.29` |
 | CCU-I18N | [当前稳定通道](release-channels/stable.json)；已安装版本以 `codex-ultra version` 为准 |
 | 参考语言包 | 简体中文 `zh-CN` |
-| FTL 资源 | 当前英文模板与中文包各包含 1,983 个消息键；新增界面文本仍需在 fork 中接入 |
+| FTL 资源 | 当前英文模板与中文包各包含 2,207 个消息键。新增界面文本需在 fork 中接入 |
 | 回退机制 | 按消息回退到内置英文 |
 | 个性化 | 全新安装默认启用 Rainbow Color 状态栏；已有选择在升级时保留，Hermes 旧主题仍随包提供 |
 

@@ -28,7 +28,21 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Fetch fork source for visible-text audit
-        run: git clone --filter=blob:none --depth 1 https://github.com/Cec1c/codex.git .upstream/codex
+        shell: pwsh
+        run: |
+          $release = (Get-Content -Raw release-channels/stable.json | ConvertFrom-Json).release
+          if ($release.releaseTag -notmatch '^ccu-rust-v[0-9]+\.[0-9]+\.[0-9]+-r[1-9][0-9]*$') {
+            throw "Invalid stable fork tag"
+          }
+          git clone --depth 1 --branch $release.releaseTag https://github.com/Cec1c/codex.git .upstream/codex
+          if ($LASTEXITCODE -ne 0 -or (git -C .upstream/codex rev-parse HEAD) -ne $release.forkCommit) {
+            throw "Fork checkout does not match the stable channel"
+          }
+      - name: Verify language contract and translation pack
+        run: |
+          npm run ftl:audit -- .upstream/codex
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run language:validate
       - name: Verify runtime localization keys exist in the language pack
         run: npm run runtime-i18n:audit -- .upstream/codex
       - name: Verify deterministic visible-text audit twice

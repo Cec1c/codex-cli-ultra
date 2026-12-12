@@ -5,6 +5,46 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
+import { dynamicKeys } from "../scripts/runtime-keys.mjs";
+import { validateLanguagePack } from "../src/language/validate.mjs";
+
+test("audit follows canonical status item names and feature-gated keymap actions", () => {
+  assert.deepEqual([...dynamicKeys("bottom_pane/status_line_setup.rs", [
+    'pub(crate) enum StatusLineItem {',
+    '    #[strum(to_string = "model", serialize = "model-name")]',
+    '    ModelName,',
+    '    EstimatedThreadCost,',
+    '}',
+    'picker_items("status-line-item")'
+  ].join("\n"))], [
+    "status-line-item-model-name", "status-line-item-model-description",
+    "status-line-item-estimated-thread-cost-name", "status-line-item-estimated-thread-cost-description"
+  ]);
+  assert.deepEqual([...dynamicKeys("keymap_setup/actions.rs", [
+    "define_keymap_actions! {",
+    '    agents "Agents" {',
+    '        new_worktree [Workspace] => "Create a worktree.",',
+    '    }',
+    '}'
+  ].join("\n"))], [
+    "keymap-context-agents-label", "keymap-action-new-worktree-label",
+    "keymap-action-agents-new-worktree-description"
+  ]);
+});
+
+test("0.177.3 source catalog formats translated labels, arguments and picker descriptions", async () => {
+  const { messages } = await validateLanguagePack({
+    packRoot: resolve("packages/languages/zh-CN"),
+    templatePath: resolve("templates/languages/messages.en-US.ftl"),
+    catalogPath: resolve("research/codex-0.177.3/tui-messages.jsonl")
+  });
+  assert.equal(Object.keys(messages).length, 224);
+  assert.equal(messages["tui.model-picker-accepted"], "后续轮次将使用 gpt-6.3-astra · xhigh");
+  assert.equal(messages["tui.reasoning-description-persistent"], "持续推进耗时较长的任务");
+  assert.equal(messages["tui.keymap-action-new-worktree-label"], "新建工作树");
+  assert.equal(messages["tui.status-line-item-hostname-name"], "主机名");
+});
+
 test("runtime localization audit catches missing keys after source files move", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "ccu-runtime-i18n-"));
   t.after(() => rm(root, { recursive: true, force: true }));

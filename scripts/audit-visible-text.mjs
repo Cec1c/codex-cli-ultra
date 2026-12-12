@@ -6,6 +6,12 @@ const root = resolve(process.argv[2] ?? ".upstream/codex");
 const sourceRoot = join(root, "codex-rs", "tui", "src");
 const include = [
   "app/agent_navigation.rs",
+  "app/realtime_settings.rs",
+  "app/reconnect.rs",
+  "app/app_server_requests.rs",
+  "app/sidebar_document/diff.rs",
+  "bottom_pane/chat_composer/passive_hints.rs",
+  "chatwidget/session_model_selection.rs",
   "app/session_lifecycle.rs",
   "history_cell/session.rs",
   "onboarding/welcome.rs",
@@ -114,7 +120,7 @@ for (const path of candidates) {
       const normalizedPath = relative(sourceRoot, path).replaceAll("\\", "/");
       const dynamicKeymapDescriptor =
         normalizedPath === "keymap_setup/actions.rs" &&
-        /(?:gated_)?action\("/.test(line);
+        /(?:gated_)?action\("|^\s*\w+\s*(?:\[\w+\])?\s*=>\s*"/.test(line);
       records.push({
         category: category(relative(sourceRoot, path), line),
         file: relative(root, path).replaceAll("\\", "/"),

@@ -86,12 +86,12 @@ Use `codex --yolo` when you choose to run a session with approvals and the sandb
 | macOS Intel | `macos-x64.zip` | `./install.sh` |
 | macOS Apple Silicon | `macos-arm64.zip` | `./install.sh` |
 
-The examples below use `v0.1.28`. When downloading another version, replace the filenames with those from that Release.
+The examples below use `v0.1.29`. When downloading another version, replace the filenames with those from that Release.
 
 Windows PowerShell 7:
 
 ```powershell
-$archive = 'codex-cli-ultra-v0.1.28-windows-x64.zip'
+$archive = 'codex-cli-ultra-v0.1.29-windows-x64.zip'
 $expectedHash = ((Get-Content -LiteralPath "$archive.sha256" -Raw).Trim() -split '\s+')[0]
 if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expectedHash) {
     throw 'SHA256 mismatch'
@@ -104,7 +104,7 @@ Set-Location ($archive -replace '\.zip$', '')
 Linux x64; use the `linux-arm64` file for ARM64:
 
 ```bash
-archive='codex-cli-ultra-v0.1.28-linux-x64.zip'
+archive='codex-cli-ultra-v0.1.29-linux-x64.zip'
 sha256sum -c "$archive.sha256" &&
   unzip "$archive" &&
   cd "${archive%.zip}" &&
@@ -114,7 +114,7 @@ sha256sum -c "$archive.sha256" &&
 macOS Apple Silicon; use the `macos-x64` file for Intel:
 
 ```bash
-archive='codex-cli-ultra-v0.1.28-macos-arm64.zip'
+archive='codex-cli-ultra-v0.1.29-macos-arm64.zip'
 shasum -a 256 -c "$archive.sha256" &&
   unzip "$archive" &&
   cd "${archive%.zip}" &&
@@ -194,6 +194,7 @@ Run `ccu-manager` to open the Rust / Ratatui management interface. It has three 
 | `codex-ultra status --check` | Inspect local state and query remote versions for all three components |
 | `codex-ultra upgrade check` | Check for a full CCU package update |
 | `codex-ultra upgrade` | Upgrade the full CCU package |
+| `codex-ultra sync-models --ref rust-v0.177.3` | Filter the official catalog for the installed runtime, back up the configuration, and update its catalog path |
 | `codex-ultra update` | Use the current manager to install a newer fork and synchronize the existing content source |
 | `codex-ultra install --release-dir <directory>` | Install a fork from a local Release directory |
 | `codex-ultra content sync` | Synchronize language packs and themes from the existing content source into the installation |
@@ -295,11 +296,19 @@ node src/cli.mjs language validate `
 
 | Component | Version format and source | What it updates |
 | --- | --- | --- |
-| CCU | `v0.1.28`; see [package.json](package.json) for the source version and [Releases](https://github.com/Cec1c/codex-cli-ultra/releases/latest) for published builds | Installer, manager, content, and distribution |
+| CCU | `v0.1.29`; see [package.json](package.json) for the source version and [Releases](https://github.com/Cec1c/codex-cli-ultra/releases/latest) for published builds | Installer, manager, content, and distribution |
 | CCU-I18N fork | `X.Y.Z-ccu.i18n.N`; the stable channel is recorded in [stable.json](release-channels/stable.json) | Codex runtime and i18n interfaces based on an upstream version |
 | OpenAI Codex | `X.Y.Z`; see [upstream Releases](https://github.com/openai/codex/releases/latest) | Official upstream builds |
 
-The fork automation periodically checks upstream stable Releases. This repository's [channel sync workflow](.github/workflows/sync-fork-channel.yml) checks stable fork Releases every six hours. When a new fork channel is detected, it updates the metadata, prepares the next CCU patch version, and triggers packaging. Changes limited to the CCU installer, manager, or content can be released independently without rebuilding the fork.
+CCU `v0.1.29` ships with runtime `0.177.3-ccu.i18n.1` and a built-in `gpt-6.3-astra` entry. Run `codex-ultra upgrade` and start a new session. Use `/model` to select the model and `/language` to choose Simplified Chinese. Restart Codex to apply a language change.
+
+If you previously set `model_catalog_json`, your old catalog may hide new models. This command backs up your configuration, syncs the official `rust-v0.177.3` catalog, and sets GPT-6.3-Astra as the default. Omit `--set-model gpt-6.3-astra` to keep your current default.
+
+```bash
+codex-ultra sync-models --ref rust-v0.177.3 --set-model gpt-6.3-astra
+```
+
+The fork checks for upstream versions weekly. After publishing a stable fork release, maintainers can run the [channel sync workflow](.github/workflows/sync-fork-channel.yml) manually to update metadata, prepare a CCU patch version, and start packaging. The installer, manager, and content can also ship independently.
 
 `stable.json` records the stable channel synchronized by this repository. The manifest inside a downloaded ZIP identifies the fork that package actually includes. Use `codex-ultra version` to inspect installed versions, or `codex-ultra status --check` to compare local and remote state when troubleshooting updates.
 
@@ -308,10 +317,10 @@ The fork automation periodically checks upstream stable Releases. This repositor
 | Item | Status |
 | --- | --- |
 | Supported platforms | Windows x64; Linux x64/ARM64; macOS Intel/Apple Silicon |
-| CCU | `v0.1.28` |
+| CCU | `v0.1.29` |
 | CCU-I18N | [Current stable channel](release-channels/stable.json); inspect the installed version with `codex-ultra version` |
 | Reference locale | Simplified Chinese (`zh-CN`) |
-| FTL resources | The current English template and Chinese pack each contain 1,983 message keys; new interface text still needs to be integrated in the fork |
+| FTL resources | The current English template and Chinese pack each contain 2,207 message keys. New interface text needs a matching integration in the fork |
 | Fallback | Built-in English per message |
 | Customization | Fresh installs enable the Rainbow Color status line by default; upgrades preserve existing choices and retain the legacy Hermes theme |
 

@@ -48,6 +48,34 @@ test("sync keeps official fields and bytes, backs up config, and only updates tw
   assert.deepEqual((await readdir(join(options.codexHome, "model-catalogs"))).sort(), ["ccu-rust-v0.170.0.json", "historic.json"]);
 });
 
+test("0.177.3 sync preserves GPT-6.3-Astra, all seven effort levels and the official catalog bytes", async (t) => {
+  const astra = {
+    slug: "gpt-6.3-astra",
+    minimal_client_version: "0.177.0",
+    visibility: "list",
+    supported_in_api: true,
+    default_reasoning_level: "low",
+    supported_reasoning_levels: ["low", "medium", "high", "xhigh", "max", "ultra", "persistent"]
+      .map((effort) => ({ effort }))
+  };
+  const fixtureData = await fixture(t, { models: [model, astra] });
+  const options = { ...fixtureData, ref: "rust-v0.177.3", setModel: astra.slug };
+  await assert.rejects(syncModelCatalog(options), /absent or requires/);
+  assert.deepEqual(await readFile(join(options.codexHome, "config.toml")), original);
+  const result = await syncModelCatalog({
+    ...options,
+    readState: async () => ({ active: { upstreamVersion: "0.177.3" } })
+  });
+  assert.equal(result.model, astra.slug);
+  assert.equal(result.filtered, 0);
+  assert.equal(await readFile(result.catalogPath, "utf8"), fixtureData.raw);
+  assert.equal(fixtureData.requests.at(-1), "https://raw.githubusercontent.com/openai/codex/rust-v0.177.3/codex-rs/models-manager/models.json");
+  const updated = await readFile(join(options.codexHome, "config.toml"), "utf8");
+  assert.match(updated, /^model = "gpt-6\.3-astra"/m);
+  assert.match(updated, /^model_reasoning_effort = "xhigh"/m);
+  assert.match(updated, /\[profiles\.work\]\r\nmodel = 'profile'/);
+});
+
 test("filters by numeric client version and preserves metadata; omitted set-model retains the default", async (t) => {
   const compatible = [model, { slug: "old", minimal_client_version: "0.99.0" },
     { slug: "equal", minimal_client_version: "0.169.0" }, { slug: "unrestricted" }];

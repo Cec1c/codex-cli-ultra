@@ -1,5 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { dynamicKeys } from "./runtime-keys.mjs";
 import { parse } from "@fluent/syntax";
 
 // Verify runtime references against the current pack, independently of the
@@ -19,6 +20,8 @@ async function visit(directory) {
       await visit(path);
     } else if (entry.name.endsWith(".rs")) {
       const source = (await readFile(path, "utf8")).split(/#\[cfg\(test\)\]\s*(?:#\[[^\n]+\]\s*)?mod tests/)[0];
+      const file = path.slice(sourceRoot.length + 1).replaceAll("\\", "/");
+      for (const key of dynamicKeys(file, source)) references.set(key, file);
       const patterns = [
         /\b(?:[a-z_]*text(?:_with_(?:string_)?args?)?|tr|tr_format)!?\(\s*"([a-z][a-z0-9]*-[a-z0-9-]+)"/g,
         /"tui\.slash-command\.description\.[^"]+"\s*,\s*"([a-z][a-z0-9-]+)"/g,
@@ -26,7 +29,7 @@ async function visit(directory) {
       for (const pattern of patterns) {
         for (const match of source.matchAll(pattern)) {
           if (match[1] === "i18n-missing-key") continue; // Deliberate fallback probe.
-          references.set(match[1], path.slice(sourceRoot.length + 1).replaceAll("\\", "/"));
+          references.set(match[1], file);
         }
       }
     }

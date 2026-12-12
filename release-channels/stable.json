@@ -2,23 +2,23 @@
   "schemaVersion": 1,
   "channel": "stable",
   "source": "Cec1c/codex",
-  "syncedAt": "2026-09-27T19:58:15.725Z",
+  "syncedAt": "2026-12-12T21:05:18.053Z",
   "release": {
     "schemaVersion": 1,
     "type": "codex-ccu-i18n-build",
-    "releaseTag": "ccu-rust-v0.157.1-r1",
-    "displayVersion": "0.157.1-ccu.i18n.1",
-    "upstreamVersion": "0.157.1",
-    "upstreamTag": "rust-v0.157.1",
-    "upstreamCommit": "36650394c5b38c2990ccf2a3457165ca3e9d9726",
-    "forkCommit": "2e763344de7132953b25f7bfccce9a40596ad751",
+    "releaseTag": "ccu-rust-v0.177.3-r1",
+    "displayVersion": "0.177.3-ccu.i18n.1",
+    "upstreamVersion": "0.177.3",
+    "upstreamTag": "rust-v0.177.3",
+    "upstreamCommit": "58a34cdec07973026e933ce8ee6d436df11d22b9",
+    "forkCommit": "9a54b44ae920491539766959b2edf61a8dc5ee9a",
     "ultraRevision": 1,
     "i18nApiVersion": 1,
-    "platform": "x86_64-unknown-linux-gnu",
+    "platform": "x86_64-pc-windows-msvc",
     "asset": {
-      "name": "codex-ccu-i18n-0.157.1-r1-x86_64-unknown-linux-gnu.zip",
-      "size": 404933518,
-      "sha256": "sha256:2942d415891e06afedc9f78d2bfefb29b000f6f39b79e7312b40d209232c2ef9"
+      "name": "codex-ccu-i18n-0.177.3-r1-x86_64-pc-windows-msvc.zip",
+      "size": 202516612,
+      "sha256": "sha256:85fb25b13b3c67dcc0e8b676f459e65d9a3096d4f67fc72492ee5d4cc57b8b70"
     }
   }
 }

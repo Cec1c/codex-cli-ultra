@@ -1,6 +1,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
 
+import { dynamicKeys } from "./runtime-keys.mjs";
 import { parse } from "@fluent/syntax";
 
 const projectRoot = resolve(import.meta.dirname, "..");
@@ -46,7 +47,16 @@ const [templateSource, catalogSource, files] = await Promise.all([
   ),
   rustFiles(tuiSourceRoot)
 ]);
-const source = (await Promise.all(files.map((file) => readFile(file, "utf8")))).join("\n");
+const sources = await Promise.all(files.map((file) => readFile(file, "utf8")));
+const source = sources.join("\n");
+const dynamic = new Set(files.flatMap((path, i) =>
+  [...dynamicKeys(path.slice(tuiSourceRoot.length + 1).replaceAll("\\", "/"), sources[i])]
+));
+// Retired keys support users who update their packs independently of the runtime.
+// Pin each key explicitly so unrelated unused messages still fail this audit.
+const compatibility = new Set(JSON.parse(await readFile(
+  join(projectRoot, "research/codex-0.177.3/compatibility-keys.json"), "utf8"
+)).keys);
 const catalogKeys = new Set(
   catalogSource
     .split(/\r?\n/)
@@ -54,40 +64,14 @@ const catalogKeys = new Set(
     .map((line) => JSON.parse(line).ftlKey)
 );
 const ids = templateIds(templateSource);
-const dynamicStatusLineEnabled =
-  source.includes('format!("status-line-item-{item_id}-name")') &&
-  source.includes('format!("status-line-item-{item_id}-description")');
-const dynamicKeymapEnabled =
-  source.includes('format!("keymap-action-{action_key}-label")') &&
-  source.includes('format!("keymap-action-{context_key}-{action_key}-description")') &&
-  source.includes('format!("keymap-context-{context_key}-label")') &&
-  source.includes('format!("keymap-tab-{tab_id}-{field}")');
-const dynamicTitleEnabled =
-  source.includes('format!("title-item-{item_id}-name")') &&
-  source.includes('format!("title-item-{item_id}-description")');
+const templateKeys = new Set(ids);
+const missingDynamic = [...dynamic].filter((id) => !templateKeys.has(id)).sort();
+const missingCompatibility = [...compatibility].filter((id) => !templateKeys.has(id)).sort();
 const coverage = ids.map((id) => {
-  if (catalogKeys.has(id)) {
-    return { id, source: "catalog" };
-  }
-  if (id.startsWith("status-line-item-") && dynamicStatusLineEnabled) {
-    return { id, source: "dynamic-status-line" };
-  }
-  if (
-    (
-      id.startsWith("keymap-action-") ||
-      id.startsWith("keymap-context-") ||
-      id.startsWith("keymap-tab-")
-    ) &&
-    dynamicKeymapEnabled
-  ) {
-    return { id, source: "dynamic-keymap" };
-  }
-  if (id.startsWith("title-item-") && dynamicTitleEnabled) {
-    return { id, source: "dynamic-title" };
-  }
-  if (source.includes(`"${id}"`)) {
-    return { id, source: "runtime-literal" };
-  }
+  if (dynamic.has(id)) return { id, source: "runtime-dynamic" };
+  if (source.includes(`"${id}"`)) return { id, source: "runtime-literal" };
+  if (catalogKeys.has(id)) return { id, source: "catalog" };
+  if (compatibility.has(id)) return { id, source: "compatibility" };
   return { id, source: "unused" };
 });
 const counts = Object.fromEntries(
@@ -106,9 +90,11 @@ process.stdout.write(JSON.stringify({
   catalogMessages: catalogKeys.size,
   rustFiles: files.length,
   counts,
+  missingDynamic,
+  missingCompatibility,
   unused
 }, null, 2) + "\n");
 
-if (unused.length > 0) {
+if (unused.length || missingDynamic.length || missingCompatibility.length || ids.length !== templateKeys.size) {
   process.exitCode = 1;
 }
